@@ -1,0 +1,44 @@
+version: "3.9"
+
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"     # AMQP (האפליקציות)
+      - "15672:15672"   # UI לניהול בדפדפן
+    environment:
+      RABBITMQ_DEFAULT_USER: app
+      RABBITMQ_DEFAULT_PASS: secret
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - ordersnet
+
+  producer:
+    image: idoomark23/orders-producer:latest
+    container_name: orders-producer
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    environment:
+      # חשוב: בקוד יש קריאה ל־ENV; כאן אנחנו מספקים אותם
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: app
+      RABBIT_PASS: secret
+      ASPNETCORE_URLS: http://+:8080
+    ports:
+      - "8080:8080"
+    networks:
+      - ordersnet
+
+networks:
+  ordersnet:
+
+volumes:
+  rabbitmq_data:

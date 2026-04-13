@@ -1,0 +1,12 @@
+version: "3.9"
+
+services:
+  consumer:
+    image: idoomark23/orders-consumer:latest
+    container_name: orders-consumer
+    environment:
+      RABBIT_HOST: host.docker.internal
+      RABBIT_USER: app
+      RABBIT_PASS: secret
+    ports:
+      - "8081:8081"
